@@ -49,8 +49,12 @@ def visualize_data(iris):
     """Visualize Iris dataset with pairplot."""
     df = pd.DataFrame(data=iris.data, columns=iris.feature_names)
     df['species'] = iris.target
-    sns.pairplot(df, hue='species')
-    plt.title('Iris Dataset Feature Pairplot')
+    df['species_name'] = df['species'].map({0: 'setosa', 1: 'versicolor', 2: 'virginica'})
+    
+    # Create pairplot
+    g = sns.pairplot(df, hue='species_name', markers=["o", "s", "D"], 
+                     palette='viridis', height=2.5)
+    g.fig.suptitle('Iris Dataset Feature Relationships', y=1.02)
     plt.show()
 
 
