@@ -7,6 +7,7 @@ from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -118,11 +119,19 @@ def train_decision_tree(X_train, y_train):
     return model
 
 
+def train_knn(X_train, y_train):
+    """Train a K-Nearest Neighbors model."""
+    model = KNeighborsClassifier(n_neighbors=5)
+    model.fit(X_train, y_train)
+    return model
+
+
 def compare_models(X_train, X_test, y_train, y_test, iris):
     """Compare different models and their performance."""
     models = {
         'Logistic Regression': LogisticRegression(max_iter=200, random_state=42),
-        'Decision Tree': DecisionTreeClassifier(max_depth=3, random_state=42)
+        'Decision Tree': DecisionTreeClassifier(max_depth=3, random_state=42),
+        'K-Nearest Neighbors': KNeighborsClassifier(n_neighbors=5)
     }
     
     results = {}
@@ -143,8 +152,8 @@ def get_args():
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(description='Train and evaluate Iris classifiers')
     parser.add_argument('--model', type=str, default='all',
-                        choices=['logistic', 'tree', 'all'],
-                        help='Model to train: logistic, tree, or all (default: all)')
+                        choices=['logistic', 'tree', 'knn', 'all'],
+                        help='Model to train: logistic, tree, knn, or all (default: all)')
     parser.add_argument('--no-viz', action='store_true',
                         help='Skip visualizations')
     return parser.parse_args()
@@ -175,6 +184,9 @@ def main():
     elif args.model == 'tree':
         print("\nTraining Decision Tree model...")
         model = train_decision_tree(X_train, y_train)
+    elif args.model == 'knn':
+        print("\nTraining K-Nearest Neighbors model...")
+        model = train_knn(X_train, y_train)
     
     print("\nEvaluating model...")
     y_pred = evaluate_model(model, X_test, y_test)
