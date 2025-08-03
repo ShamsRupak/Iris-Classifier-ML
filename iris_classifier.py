@@ -6,6 +6,7 @@ This script loads the Iris dataset and trains a Logistic Regression model.
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -109,6 +110,34 @@ def plot_decision_boundary(X, y, model, iris):
     plt.show()
 
 
+def train_decision_tree(X_train, y_train):
+    """Train a Decision Tree model."""
+    model = DecisionTreeClassifier(max_depth=3, random_state=42)
+    model.fit(X_train, y_train)
+    return model
+
+
+def compare_models(X_train, X_test, y_train, y_test, iris):
+    """Compare different models and their performance."""
+    models = {
+        'Logistic Regression': LogisticRegression(max_iter=200, random_state=42),
+        'Decision Tree': DecisionTreeClassifier(max_depth=3, random_state=42)
+    }
+    
+    results = {}
+    
+    for model_name, model in models.items():
+        print(f"\n{'='*50}")
+        print(f"Training {model_name}...")
+        model.fit(X_train, y_train)
+        y_pred = model.predict(X_test)
+        accuracy = accuracy_score(y_test, y_pred)
+        results[model_name] = accuracy
+        print(f"{model_name} Accuracy: {accuracy:.4f}")
+        
+    return results
+
+
 def main():
     """Main execution function."""
     print("Loading Iris dataset...")
@@ -118,17 +147,20 @@ def main():
     print(f"Training set size: {len(X_train)}")
     print(f"Test set size: {len(X_test)}")
     
-    print("\nTraining Logistic Regression model...")
-    model = train_baseline_model(X_train, y_train)
+    # Compare models
+    results = compare_models(X_train, X_test, y_train, y_test, iris)
     
-    print("\nEvaluating model...")
-    y_pred = evaluate_model(model, X_test, y_test)
+    print("\nTraining Decision Tree model for detailed evaluation...")
+    dt_model = train_decision_tree(X_train, y_train)
+    
+    print("\nEvaluating Decision Tree model...")
+    y_pred = evaluate_model(dt_model, X_test, y_test)
     
     # Plot confusion matrix
     plot_confusion_matrix(y_test, y_pred, iris)
     
     # Plot decision boundaries
-    plot_decision_boundary(iris.data, iris.target, model, iris)
+    plot_decision_boundary(iris.data, iris.target, dt_model, iris)
 
 
 if __name__ == "__main__":
