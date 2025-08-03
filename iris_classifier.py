@@ -6,7 +6,7 @@ This script loads the Iris dataset and trains a Logistic Regression model.
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -53,6 +53,19 @@ def visualize_data(iris):
     plt.show()
 
 
+def plot_confusion_matrix(y_test, y_pred, iris):
+    """Plot confusion matrix as heatmap."""
+    cm = confusion_matrix(y_test, y_pred)
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', 
+                xticklabels=iris.target_names, 
+                yticklabels=iris.target_names)
+    plt.title('Confusion Matrix Heatmap')
+    plt.ylabel('True Label')
+    plt.xlabel('Predicted Label')
+    plt.show()
+
+
 def main():
     """Main execution function."""
     print("Loading Iris dataset...")
@@ -67,6 +80,9 @@ def main():
     
     print("\nEvaluating model...")
     y_pred = evaluate_model(model, X_test, y_test)
+    
+    # Plot confusion matrix
+    plot_confusion_matrix(y_test, y_pred, iris)
 
 
 if __name__ == "__main__":
