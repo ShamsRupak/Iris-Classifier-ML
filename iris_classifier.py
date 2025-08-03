@@ -9,6 +9,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.model_selection import cross_val_score
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -155,11 +156,18 @@ def compare_models(X_train, X_test, y_train, y_test, iris):
     for model_name, model in models.items():
         print(f"\n{'='*50}")
         print(f"Training {model_name}...")
+        
+        # Cross-validation
+        cv_scores = cross_val_score(model, iris.data, iris.target, cv=5)
+        print(f"Cross-validation scores: {cv_scores}")
+        print(f"Mean CV Score: {cv_scores.mean():.4f} (+/- {cv_scores.std() * 2:.4f})")
+        
+        # Train on train set
         model.fit(X_train, y_train)
         y_pred = model.predict(X_test)
         accuracy = accuracy_score(y_test, y_pred)
         results[model_name] = accuracy
-        print(f"{model_name} Accuracy: {accuracy:.4f}")
+        print(f"Test Set Accuracy: {accuracy:.4f}")
         
     return results
 
