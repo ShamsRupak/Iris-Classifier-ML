@@ -7,6 +7,9 @@ from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
 
 
 def load_and_split_data():
@@ -41,10 +44,20 @@ def evaluate_model(model, X_test, y_test):
     return y_pred
 
 
+def visualize_data(iris):
+    """Visualize Iris dataset with pairplot."""
+    df = pd.DataFrame(data=iris.data, columns=iris.feature_names)
+    df['species'] = iris.target
+    sns.pairplot(df, hue='species')
+    plt.title('Iris Dataset Feature Pairplot')
+    plt.show()
+
+
 def main():
     """Main execution function."""
     print("Loading Iris dataset...")
     X_train, X_test, y_train, y_test, iris = load_and_split_data()
+    visualize_data(iris)
     
     print(f"Training set size: {len(X_train)}")
     print(f"Test set size: {len(X_test)}")
