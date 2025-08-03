@@ -74,6 +74,22 @@ def plot_confusion_matrix(y_test, y_pred, iris):
     plt.show()
 
 
+def plot_feature_importance(model, iris):
+    """Plot feature importance for tree-based models."""
+    if hasattr(model, 'feature_importances_'):
+        importances = model.feature_importances_
+        indices = np.argsort(importances)[::-1]
+        
+        plt.figure(figsize=(10, 6))
+        plt.title("Feature Importances")
+        plt.bar(range(len(importances)), importances[indices], 
+                color='lightblue', edgecolor='navy')
+        plt.xticks(range(len(importances)), 
+                   [iris.feature_names[i] for i in indices], rotation=45)
+        plt.tight_layout()
+        plt.show()
+
+
 def plot_decision_boundary(X, y, model, iris):
     """Plot decision boundaries for 2D feature space."""
     # Use only first two features for visualization
@@ -197,6 +213,9 @@ def main():
         
         # Plot decision boundaries
         plot_decision_boundary(iris.data, iris.target, model, iris)
+        
+        # Plot feature importance for tree models
+        plot_feature_importance(model, iris)
 
 
 if __name__ == "__main__":
