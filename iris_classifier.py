@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
 import numpy as np
+import argparse
 
 
 def load_and_split_data():
@@ -138,29 +139,52 @@ def compare_models(X_train, X_test, y_train, y_test, iris):
     return results
 
 
+def get_args():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(description='Train and evaluate Iris classifiers')
+    parser.add_argument('--model', type=str, default='all',
+                        choices=['logistic', 'tree', 'all'],
+                        help='Model to train: logistic, tree, or all (default: all)')
+    parser.add_argument('--no-viz', action='store_true',
+                        help='Skip visualizations')
+    return parser.parse_args()
+
+
 def main():
     """Main execution function."""
+    args = get_args()
+    
     print("Loading Iris dataset...")
     X_train, X_test, y_train, y_test, iris = load_and_split_data()
-    visualize_data(iris)
+    
+    if not args.no_viz:
+        visualize_data(iris)
     
     print(f"Training set size: {len(X_train)}")
     print(f"Test set size: {len(X_test)}")
     
-    # Compare models
-    results = compare_models(X_train, X_test, y_train, y_test, iris)
+    if args.model == 'all':
+        # Compare models
+        results = compare_models(X_train, X_test, y_train, y_test, iris)
+        
+        print("\nTraining Decision Tree model for detailed evaluation...")
+        model = train_decision_tree(X_train, y_train)
+    elif args.model == 'logistic':
+        print("\nTraining Logistic Regression model...")
+        model = train_baseline_model(X_train, y_train)
+    elif args.model == 'tree':
+        print("\nTraining Decision Tree model...")
+        model = train_decision_tree(X_train, y_train)
     
-    print("\nTraining Decision Tree model for detailed evaluation...")
-    dt_model = train_decision_tree(X_train, y_train)
+    print("\nEvaluating model...")
+    y_pred = evaluate_model(model, X_test, y_test)
     
-    print("\nEvaluating Decision Tree model...")
-    y_pred = evaluate_model(dt_model, X_test, y_test)
-    
-    # Plot confusion matrix
-    plot_confusion_matrix(y_test, y_pred, iris)
-    
-    # Plot decision boundaries
-    plot_decision_boundary(iris.data, iris.target, dt_model, iris)
+    if not args.no_viz:
+        # Plot confusion matrix
+        plot_confusion_matrix(y_test, y_pred, iris)
+        
+        # Plot decision boundaries
+        plot_decision_boundary(iris.data, iris.target, model, iris)
 
 
 if __name__ == "__main__":
