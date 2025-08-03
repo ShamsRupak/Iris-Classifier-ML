@@ -10,6 +10,7 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
+import numpy as np
 
 
 def load_and_split_data():
@@ -66,6 +67,44 @@ def plot_confusion_matrix(y_test, y_pred, iris):
     plt.show()
 
 
+def plot_decision_boundary(X, y, model, iris):
+    """Plot decision boundaries for 2D feature space."""
+    # Use only first two features for visualization
+    X_reduced = X[:, :2]
+    
+    # Create mesh grid
+    h = 0.02
+    x_min, x_max = X_reduced[:, 0].min() - 1, X_reduced[:, 0].max() + 1
+    y_min, y_max = X_reduced[:, 1].min() - 1, X_reduced[:, 1].max() + 1
+    xx, yy = np.meshgrid(np.arange(x_min, x_max, h),
+                         np.arange(y_min, y_max, h))
+    
+    # Train a new model on reduced features
+    model_2d = LogisticRegression(max_iter=200, random_state=42)
+    model_2d.fit(X_reduced, y)
+    
+    # Predict on mesh grid
+    Z = model_2d.predict(np.c_[xx.ravel(), yy.ravel()])
+    Z = Z.reshape(xx.shape)
+    
+    # Plot
+    plt.figure(figsize=(10, 8))
+    plt.contourf(xx, yy, Z, alpha=0.3, cmap=plt.cm.viridis)
+    
+    # Plot data points
+    scatter = plt.scatter(X_reduced[:, 0], X_reduced[:, 1], c=y, 
+                         cmap=plt.cm.viridis, edgecolor='black')
+    
+    plt.xlabel(iris.feature_names[0])
+    plt.ylabel(iris.feature_names[1])
+    plt.title('Decision Boundaries (First Two Features)')
+    
+    # Add legend
+    handles, labels = scatter.legend_elements()
+    plt.legend(handles, iris.target_names, title="Species")
+    plt.show()
+
+
 def main():
     """Main execution function."""
     print("Loading Iris dataset...")
@@ -83,6 +122,9 @@ def main():
     
     # Plot confusion matrix
     plot_confusion_matrix(y_test, y_pred, iris)
+    
+    # Plot decision boundaries
+    plot_decision_boundary(iris.data, iris.target, model, iris)
 
 
 if __name__ == "__main__":
